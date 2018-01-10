@@ -23,4 +23,9 @@ XSD即XML结构定义, XML Schemas Definition。其本身就是用xml描述的, 
         </xsd:annotation>
     </xsd:element>
 ```
+# 2.spring标签解析机制
+   spring读取classpath:META-INF spring.handlers和spring.schemas，读取相对应的NamespaceHandler，NamespaceHandler会将每个元素的解析器注册到spring xml解析机制中
+# 3.dubbo namespace解析
+dubbo源码工程构建以及下载请参照
+dubbo-config-spring 工程下
 
