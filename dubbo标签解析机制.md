@@ -72,3 +72,10 @@ ApplicationConfig实现AbstractConfig，包含dubbo基本配置属性
         legacyProperties.put("dubbo.service.url", "dubbo.service.address");
     }
 ```
+核心方法
+```java
+ public BeanDefinition parse(Element element, ParserContext parserContext) {
+        return parse(element, parserContext, beanClass, required);
+    }
+```
+构建一个spring BeanDefinition ,私有方法parse就是对各个属性的解析
