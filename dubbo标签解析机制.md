@@ -38,4 +38,37 @@ http\://code.alibabatech.com/schema/dubbo/dubbo.xsd=META-INF/dubbo.xsd
 ```
 # 4.dubbo dubbo-config-spring 工程
 ## 4.1 com.alibaba.dubbo.config.spring.schema 包
-
+### 4.1.1 DubboNamespaceHandler类，继承spring NamespaceHandlerSupport</br>
+```java
+    public void init() {
+        registerBeanDefinitionParser("application", new DubboBeanDefinitionParser(ApplicationConfig.class, true));
+        registerBeanDefinitionParser("module", new DubboBeanDefinitionParser(ModuleConfig.class, true));
+        registerBeanDefinitionParser("registry", new DubboBeanDefinitionParser(RegistryConfig.class, true));
+        registerBeanDefinitionParser("monitor", new DubboBeanDefinitionParser(MonitorConfig.class, true));
+        registerBeanDefinitionParser("provider", new DubboBeanDefinitionParser(ProviderConfig.class, true));
+        registerBeanDefinitionParser("consumer", new DubboBeanDefinitionParser(ConsumerConfig.class, true));
+        registerBeanDefinitionParser("protocol", new DubboBeanDefinitionParser(ProtocolConfig.class, true));
+        registerBeanDefinitionParser("service", new DubboBeanDefinitionParser(ServiceBean.class, true));
+        registerBeanDefinitionParser("reference", new DubboBeanDefinitionParser(ReferenceBean.class, false));
+        registerBeanDefinitionParser("annotation", new DubboBeanDefinitionParser(AnnotationBean.class, true));
+    }
+```
+主要指定<dubbo:application><dubbo:module><dubbo:registry>的解析类
+### 4.1.2 DubboBeanDefinitionParser类，继承spring BeanDefinitionParser
+构造函数
+```java
+new DubboBeanDefinitionParser(ApplicationConfig.class, true)
+```
+ApplicationConfig实现AbstractConfig，包含dubbo基本配置属性
+```java
+  static {
+        legacyProperties.put("dubbo.protocol.name", "dubbo.service.protocol");
+        legacyProperties.put("dubbo.protocol.host", "dubbo.service.server.host");
+        legacyProperties.put("dubbo.protocol.port", "dubbo.service.server.port");
+        legacyProperties.put("dubbo.protocol.threads", "dubbo.service.max.thread.pool.size");
+        legacyProperties.put("dubbo.consumer.timeout", "dubbo.service.invoke.timeout");
+        legacyProperties.put("dubbo.consumer.retries", "dubbo.service.max.retry.providers");
+        legacyProperties.put("dubbo.consumer.check", "dubbo.service.allow.no.provider");
+        legacyProperties.put("dubbo.service.url", "dubbo.service.address");
+    }
+```
