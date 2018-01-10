@@ -1,6 +1,6 @@
 # 1.注册中心扩展点定义
 参考[官网](http://dubbo.io/books/dubbo-dev-book/impls/registry.html)，不在说明
-# 2.注册中心分工
+# 2.注册中心依赖
 ![依赖关系](http://dubbo.io/books/dubbo-dev-book/sources/images/dubbo-relation.jpg)</br>
 服务提供者向注册中心register服务</br>
 服务消费者通过subscribe服务，注册中心会notify给注册者事件。以完成服务的发现以及消除</br>
@@ -64,5 +64,24 @@ listeners.putIfAbsent(listener, new ChildListener() {
 用于存储zk节点服务名称<br>
 添加对应zk的节点事件变化的处理逻辑
 
-# 6 Dubbo默认注册中心DubboRegistry，继承FailbackRegistry
-com.alibaba.dubbo.registry.dubbo.DubboRegistry
+# 6 Dubbo Redis注册中心，继承FailbackRegistry
+com.alibaba.dubbo.registry.redis.RedisRegistry
+## 6.1  doRegister
+```java
+                Jedis jedis = jedisPool.getResource();//redis相关连接信息已经在初始化时完成
+                try {
+                    jedis.hset(key, value, expire);//使用expire机制，动态创建key
+                    jedis.publish(key, Constants.REGISTER);
+                    success = true;
+                    if (!replicate) {
+                        break; //  If the server side has synchronized data, just write a single machine
+                    }
+                } finally {
+                    jedisPool.returnResource(jedis);
+                }
+```
+## 6.2 doSubscribe
+```java
+doNotify(jedis, jedis.keys(service + Constants.PATH_SEPARATOR + Constants.ANY_VALUE), url, Arrays.asList(listener));
+```
+直接向redis注册相对应的事件
