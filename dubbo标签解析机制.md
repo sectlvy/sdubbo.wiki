@@ -78,4 +78,13 @@ ApplicationConfig实现AbstractConfig，包含dubbo基本配置属性
         return parse(element, parserContext, beanClass, required);
     }
 ```
+通过
+```java
+            parserContext.getRegistry().registerBeanDefinition(id, beanDefinition);//向spring容器注册beanDefinition 类似com.alibaba.dubbo.config.ApplicationConfig
+            beanDefinition.getPropertyValues().addPropertyValue("id", id);//添加该beanDefinition的ID，默认添加name,有自己的算法
+```
 构建一个spring BeanDefinition ,私有方法parse就是对各个属性的解析
+```java
+beanDefinition.getPropertyValues().addPropertyValue(property, reference);
+```
+通过该段代码会将每个dubbo标签对应的值set到BeanDefinition，最终构建出一个可供spring使用的dubbo对象。
