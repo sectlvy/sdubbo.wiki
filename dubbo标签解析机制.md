@@ -15,9 +15,7 @@ XSD即XML结构定义, XML Schemas Definition。其本身就是用xml描述的, 
         .....
  </xsd:complexType>
 ```
-<br>
 定义application，类型为applicationType
-<br>
 ```xml
    <xsd:element name="application" type="applicationType">
         <xsd:annotation>
