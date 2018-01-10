@@ -1,0 +1,54 @@
+# 1.注册中心扩展点定义
+参考[官网](http://dubbo.io/books/dubbo-dev-book/impls/registry.html)，不在说明
+# 2.注册中心初始化
+## 2.1 服务初始化
+```xml
+    <dubbo:reference id="demoService" check="false" interface="com.alibaba.dubbo.demo.DemoService"/>
+```
+该段配置会触发，配置
+com.alibaba.dubbo.config.spring.schema.DubboNamespaceHandler类的DubboBeanDefinitionParser解析器反射初始化ReferenceBean
+```java
+ invoker = refprotocol.refer(interfaceClass, urls.get(0));//urls = [registry://192.168.204.97:2181/dobbo]
+```
+ 调用到<br>
+ com.alibaba.dubbo.registry.support.AbstractRegistryFactory的
+```java
+ registry = createRegistry(url);
+
+    public Registry createRegistry(URL url) {
+        return new ZookeeperRegistry(url, zookeeperTransporter);
+    }
+```
+创建出一个zkregistry
+
+# 3 zookeeper注册中心
+com.alibaba.dubbo.registry.zookeeper.ZookeeperRegistry
+```java
+    protected void doRegister(URL url) {
+        try {
+            zkClient.create(toUrlPath(url), url.getParameter(Constants.DYNAMIC_KEY, true));
+        } catch (Throwable e) {
+            throw new RpcException("Failed to register " + url + " to zookeeper " + getUrl() + ", cause: " + e.getMessage(), e);
+        }
+    }
+```
+注册一个临时节点在zookeeper上，若该服务与zk通信超过zk心跳时间无响应，则该节点会消失，这个是由ZK的机制决定
+```java  
+private final Set<String> anyServices = new ConcurrentHashSet<String>();
+ 
+listeners.putIfAbsent(listener, new ChildListener() {
+                        public void childChanged(String parentPath, List<String> currentChilds) {
+                            for (String child : currentChilds) {
+                                child = URL.decode(child);
+                                if (!anyServices.contains(child)) {
+                                    anyServices.add(child);
+                                    subscribe(url.setPath(child).addParameters(Constants.INTERFACE_KEY, child,
+                                            Constants.CHECK_KEY, String.valueOf(false)), listener);
+                                }
+                            }
+                        }
+                    });
+```
+用于存储zk节点服务名称<br>
+添加对应zk的节点事件变化的处理逻辑
+
