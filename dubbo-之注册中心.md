@@ -1,7 +1,11 @@
 # 1.注册中心扩展点定义
 参考[官网](http://dubbo.io/books/dubbo-dev-book/impls/registry.html)，不在说明
-# 2.注册中心初始化
-## 2.1 服务初始化
+# 2.注册中心分工
+![依赖关系](http://dubbo.io/books/dubbo-dev-book/sources/images/dubbo-relation.jpg)</br>
+服务提供者向注册中心register服务</br>
+服务消费者通过subscribe服务，注册中心会notify给注册者事件。以完成服务的发现以及消除</br>
+# 3.注册中心初始化
+## 3.1 服务初始化
 ```xml
     <dubbo:reference id="demoService" check="false" interface="com.alibaba.dubbo.demo.DemoService"/>
 ```
@@ -20,8 +24,16 @@ com.alibaba.dubbo.config.spring.schema.DubboNamespaceHandler类的DubboBeanDefin
     }
 ```
 创建出一个zkregistry
-
-# 3 zookeeper注册中心
+# 4 注册接口
+com.alibaba.dubbo.registry.RegistryService
+```java
+注册方法，若dynamic=false则需要持久化注册内容，不会随消费者或者provider消亡而消失...
+void register(URL url);
+当指定URL的数据发生变化时，listener将被通知
+void subscribe(URL url, NotifyListener listener);
+```
+所有注册中心都通过抽象类实现该接口
+# 5 zookeeper注册中心
 com.alibaba.dubbo.registry.zookeeper.ZookeeperRegistry
 ```java
     protected void doRegister(URL url) {
@@ -52,3 +64,5 @@ listeners.putIfAbsent(listener, new ChildListener() {
 用于存储zk节点服务名称<br>
 添加对应zk的节点事件变化的处理逻辑
 
+# 6 Dubbo默认注册中心DubboRegistry，继承FailbackRegistry
+com.alibaba.dubbo.registry.dubbo.DubboRegistry
