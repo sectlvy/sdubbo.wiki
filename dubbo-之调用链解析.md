@@ -32,4 +32,15 @@ ReferenceBean继承自ReferenceConfig,调用
         return ref;
     }
 ```
-获取到一个实现了该接口的proxy（com.alibaba.dubbo.rpc.proxy.InvokerInvocationHandler）
+获取到一个实现了DemoService接口的proxy（com.alibaba.dubbo.rpc.proxy.InvokerInvocationHandler）
+## 2.4 cluster路由层,以invoker为中心
+调用handler的invoke方法
+```java
+ return invoker.invoke(new RpcInvocation(method, args)).recreate();
+```
+其中handler持有一个对应invoker<br/>
+invoker持有一个RegistryDirectory和FailoverClusterInvoker
+### 2.4.1 RegistryDirectory
+注册中心对象
+### 2.4.2 FailoverClusterInvoker
+
