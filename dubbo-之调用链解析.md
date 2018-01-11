@@ -14,10 +14,13 @@ DemoService demoService = (DemoService) context.getBean("demoService"); // get r
 <dubbo:reference id="demoService" check="false" interface="com.alibaba.dubbo.demo.DemoService"/>
 ```
 <br/>
-在spring初始化时会通过dubbo-config-spring解析该reference为com.alibaba.dubbo.config.spring.ReferenceBean，并且实例化<br/>
-## 2.3 proxy
+在spring初始化时会通过dubbo-config-spring解析该reference为com.alibaba.dubbo.config.spring.ReferenceBean，并且实例化
+
+## 2.3 Proxy
+
 spring FactoryBeanRegistrySupport 调用ReferenceBean的getObject()<br/>
 ReferenceBean继承自ReferenceConfig,调用
+
 ```java
    public synchronized T get() {
         if (destroyed) {
@@ -29,5 +32,4 @@ ReferenceBean继承自ReferenceConfig,调用
         return ref;
     }
 ```
-
 获取到一个实现了该接口的proxy（com.alibaba.dubbo.rpc.proxy.InvokerInvocationHandler）
