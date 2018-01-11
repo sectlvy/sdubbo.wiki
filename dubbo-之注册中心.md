@@ -34,6 +34,7 @@ void subscribe(URL url, NotifyListener listener);
 ```
 所有注册中心都通过抽象类实现该接口
 # 5 zookeeper注册中心
+![zk结构](https://dubbo.gitbooks.io/dubbo-user-book/content/sources/images/zookeeper.jpg)
 com.alibaba.dubbo.registry.zookeeper.ZookeeperRegistry
 ```java
     protected void doRegister(URL url) {
