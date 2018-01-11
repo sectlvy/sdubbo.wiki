@@ -43,4 +43,31 @@ invoker持有一个RegistryDirectory和FailoverClusterInvoker
 ### 2.4.1 RegistryDirectory
 注册中心对象
 ### 2.4.2 FailoverClusterInvoker
+执行invoke方法
+```java
+Invoker<T> invoker = select(loadbalance, invocation, copyinvokers, invoked);//根据loadbalance获取一个invoker
+Result result = invoker.invoke(invocation);
 
+public Result invoke(Invocation invocation) throws RpcException {
+       return filter.invoke(next, invocation);
+ }
+```
+进入protocol 远程调用层 filter（ConsumerContextFilter）层
+### 2.5 protocol 远程调用层
+ConsumerContextFilter
+```java
+ RpcContext.getContext()
+                .setInvoker(invoker)
+                .setInvocation(invocation)
+                .setLocalAddress(NetUtils.getLocalHost(), 0)
+                .setRemoteAddress(invoker.getUrl().getHost(),
+                        invoker.getUrl().getPort());
+        if (invocation instanceof RpcInvocation) {
+            ((RpcInvocation) invocation).setInvoker(invoker);
+        }
+        try {
+            return invoker.invoke(invocation);
+        } finally {
+            RpcContext.getContext().clearAttachments();
+        }
+```
