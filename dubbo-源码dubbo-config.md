@@ -47,4 +47,9 @@
 注册中心对象
 ### 1.1.4 ServiceConfig
 服务提供者对象
-
+# 2 dubbo-config-spring
+主要基于annotation的实现
+## 2.1 ReferenceBean
+继承ReferenceConfig
+## 2.2 ServiceBean
+继承ServiceConfig
