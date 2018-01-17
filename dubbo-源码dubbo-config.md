@@ -42,7 +42,40 @@
     private transient volatile boolean initialized;
     private transient volatile boolean destroyed;
 ```
-该对象作为一个远程服务的伪装对象，封装RPC能力等
+该对象作为一个远程服务的伪装对象，封装RPC能力等<br/>
+初始化
+```java
+    private void checkDefault() {
+        if (consumer == null) {
+            consumer = new ConsumerConfig();
+        }
+        appendProperties(consumer);//会将ConsumerConfig 所有set get 属性全部从 
+                                   //value = System.getProperty(pn); 
+                                   //ConfigUtils.getProperty(prefix + property) properties配置文件 取一遍然后set
+    } 
+    appendProperties(this);      //将该reference的配置添加到bean中，比如dubbo.reference.protocol properties的，xml的直接                  protocol 属性
+    checkApplication(); //添加application属性 名称
+    checkStubAndMock(interfaceClass);//对mock stub支持
+```
+```java
+            String[] methods = Wrapper.getWrapper(interfaceClass).getMethodNames();
+            if (methods.length == 0) {
+                logger.warn("NO method found in service interface " + interfaceClass.getName());
+                map.put("methods", Constants.ANY_VALUE);
+            } else {
+                map.put("methods", StringUtils.join(new HashSet<String>(Arrays.asList(methods)), ","));
+            }//加入map methods {side=consumer, methods=getSpUser, dubbo=2.5.8, pid=30692, timestamp=1516194004746}
+        appendParameters(map, application);
+        appendParameters(map, module);
+        appendParameters(map, consumer, Constants.DEFAULT_KEY);
+        appendParameters(map, this);
+```
+
+```java
+ref = createProxy(map);//创建invoker
+                if (us != null && us.size() > 0) { //380行 createProxy ReferenceConfig
+```
+添加默认属性
 ### 1.1.4 RegistryConfig
 注册中心对象
 ### 1.1.4 ServiceConfig
