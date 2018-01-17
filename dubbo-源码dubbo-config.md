@@ -1,0 +1,50 @@
+# 1 dubbo-config-api
+## 1.1 核心类
+### 1.1.1 ApplicationConfig
+```java
+   // application name
+    private String name;
+    // module version
+    private String version;
+    // application owner
+    private String owner;
+    // application's organization (BU)
+    private String organization;
+    // architecture layer
+    private String architecture;
+    // environment, e.g. dev, test or production
+    private String environment;
+    // Java compiler
+    private String compiler;
+```
+对应标签
+```xml
+<dubbo:application name="trade"/>
+```
+该标签可以对应多个注册中心，在用户使用手册里有
+### 1.1.2 ConsumerConfig
+```xml
+<dubbo:consumer/>缺省值，当
+<dubbo:reference/>没配置属性时，采用consumer的
+```
+### 1.1.2 MethodConfig
+远程调用方法配置，主要作为子元素使用
+### 1.1.3 ProviderConfig
+### 1.1.3 ReferenceConfig
+```java
+    private List<MethodConfig> methods;//各个方法独有配置
+    // default config
+    private ConsumerConfig consumer; //默认配置
+    private String protocol;
+    // interface proxy reference
+    private transient volatile T ref;
+    private transient volatile Invoker<?> invoker;
+    private transient volatile boolean initialized;
+    private transient volatile boolean destroyed;
+```
+该对象作为一个远程服务的伪装对象，封装RPC能力等
+### 1.1.4 RegistryConfig
+注册中心对象
+### 1.1.4 ServiceConfig
+服务提供者对象
+
