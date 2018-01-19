@@ -72,8 +72,23 @@
 ```
 
 ```java
+
 ref = createProxy(map);//创建invoker
-                if (us != null && us.size() > 0) { //380行 createProxy ReferenceConfig
+                List<URL> us = loadRegistries(false);//加载注册中心
+                if (urls.size() == 1) {
+                    invoker = refprotocol.refer(interfaceClass, urls.get(0));//开启protocol的远程调用
+                }
+ return (T) proxyFactory.getProxy(invoker);//创建一个代理
+
+```
+protocol创建invoker
+```java
+   public <T> Invoker<T> refer(Class<T> serviceType, URL url) throws RpcException {
+        // create rpc invoker.
+        DubboInvoker<T> invoker = new DubboInvoker<T>(serviceType, url, getClients(url), invokers);
+        invokers.add(invoker);
+        return invoker;
+    }
 ```
 添加默认属性
 ### 1.1.4 RegistryConfig
